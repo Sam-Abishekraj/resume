@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://resume-ruddy-omega.vercel.app/sitemap.xml
