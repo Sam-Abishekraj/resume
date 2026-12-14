@@ -13,8 +13,8 @@
     var log = $('#boot-log');
     var lines = [
       'mounting /home/sam ............... ',
-      'loading modules: data · ml · dl · llm · agents ',
-      'indexing ~/projects ............ 9 found ',
+      'loading modules: gateways · retrieval · agents · ml ',
+      'indexing ~/projects ............ 13 found ',
       'starting interface ............. '
     ];
     var i = 0, finished = false, timer;
@@ -100,10 +100,10 @@
   function typing() {
     var el = $('#type-text'); if (!el) return;
     var cmds = [
-      'df.describe()',
-      'model.fit(X_train, y_train)',
-      'rag.ask("min attendance?")',
-      'agent.run(tools=["sql", "rag"])'
+      'POST /v1/chat/completions',
+      'ask("leave expiry?")',
+      'approve(grant)',
+      'model.fit(X_train, y_train)'
     ];
     if (reduce) { el.textContent = cmds[0]; return; }
     var ci = 0, i = 0, del = false;
@@ -125,7 +125,7 @@
   var words = [];
   function splitStatement() {
     var p = $('#statement'); if (!p) return;
-    var acc = /^(data,|machine|learning,?|deep|LLM|apps|agents|teach)$/;
+    var acc = /^(gateway|budget\.|cite|refuse\.|person\.|data|teach|ML,)$/;
     var parts = p.textContent.trim().split(/\s+/);
     p.textContent = '';
     parts.forEach(function (w, idx) {
@@ -152,8 +152,16 @@
             if (c.hidden) { c.hidden = false; c.classList.add('in'); if (!reduce) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
           } else { c.hidden = true; }
         });
-        status.textContent = shown + ' projects shown';
+        status.textContent = shown + (shown === 1 ? ' project shown' : ' projects shown');
       });
+    });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var card = document.getElementById(a.getAttribute('href').slice(1));
+      if (!card || !card.classList.contains('card') || !card.hidden) return;
+      var all = document.querySelector('.filter[data-filter="all"]');
+      if (all) all.click();
     });
   }
 
@@ -199,7 +207,11 @@
       sutraops: 'https://github.com/Sam-Abishekraj/sutraops'
     };
     var PROJECTS = [
-      ['sutraops/', LINKS.sutraops, 'enterprise integration AI agent'],
+      ['switchyard/', 'https://github.com/Sam-Abishekraj/switchyard', 'LLM gateway: budgets, rate limit, fallback'],
+      ['sourcebound/', 'https://github.com/Sam-Abishekraj/sourcebound', 'hybrid-search helpdesk, cites or refuses'],
+      ['foreman/', 'https://github.com/Sam-Abishekraj/foreman', 'IT desk, privileged grants wait for a person'],
+      ['sutraops/', LINKS.sutraops, 'enterprise integration agent'],
+      ['kazhani/', 'https://github.com/Sam-Abishekraj/kazhani', 'Tamil/English farm advisor'],
       ['trueailab-rag-assistant/', 'https://github.com/Sam-Abishekraj/trueailab-rag-assistant', 'TechVerse University RAG assistant'],
       ['My_Real_Mart_Analysis/', 'https://github.com/Sam-Abishekraj/My_Real_Mart_Analysis', 'retail sales dashboard'],
       ['Fraud_Sense/', 'https://github.com/Sam-Abishekraj/Fraud_Sense', 'fake job posting detection'],
@@ -234,7 +246,7 @@
       },
       whoami: function () {
         line('Sam Abishekraj D');
-        line('AI / ML Engineer · data science · ML · deep learning · LLMs · agentic AI');
+        line('AI engineer · gateways · retrieval · agents · ML');
         line('Looking for: entry-level AI Engineer / Forward Deployed Engineer roles');
         line('Data Science & ML Trainer @ Knowledge Hive Learning Services');
         line('Madurai, Tamil Nadu, India');
